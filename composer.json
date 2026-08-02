@@ -1,8 +1,8 @@
 {
     "name": "vinny/smartloading",
     "type": "phpbb-extension",
-    "description": "A smart content loading system for phpBB featuring seamless infinite scrolling, intelligent pagination, caching, and modern navigation.",
-    "homepage": "https://github.com/vinny",
+    "description": "A smart content loading system for phpBB featuring infinite scrolling, intelligent pagination, caching, and modern navigation.",
+    "homepage": "https://github.com/vinny/smartloading",
     "version": "1.0.0",
     "keywords": [
         "phpbb",

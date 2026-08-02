@@ -1,0 +1,9 @@
+services:
+    vinny.smartloading.listener:
+        class: vinny\smartloading\event\main_listener
+        arguments:
+            - '@config'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

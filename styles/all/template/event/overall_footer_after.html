@@ -1,0 +1,31 @@
+{% if S_SMARTLOADING_ENABLED %}
+	<script>
+		window.SmartLoadingConfig = {
+			enabled: {{ S_SMARTLOADING_ENABLED ? 'true' : 'false' }},
+			mode: {{ S_SMARTLOADING_MODE }},
+			threshold: {{ S_SMARTLOADING_THRESHOLD }},
+			maxCache: {{ S_SMARTLOADING_MAX_CACHE }},
+			showPageDivider: {{ S_SMARTLOADING_SHOW_PAGE_DIVIDER ? 'true' : 'false' }},
+			showTopButton: {{ S_SMARTLOADING_SHOW_TOPBUTTON ? 'true' : 'false' }},
+			restoreScroll: {{ S_SMARTLOADING_RESTORE_SCROLL ? 'true' : 'false' }},
+			updateUrl: {{ S_SMARTLOADING_UPDATE_URL ? 'true' : 'false' }},
+			lang: {
+				loadMore: '{{ lang("SMARTLOADING_LOAD_MORE")|escape("js") }}',
+				loading: '{{ lang("SMARTLOADING_LOADING")|escape("js") }}',
+				noMore: '{{ lang("SMARTLOADING_NO_MORE")|escape("js") }}',
+				backToTop: '{{ lang("SMARTLOADING_BACK_TO_TOP")|escape("js") }}',
+				newItems: '{{ lang("SMARTLOADING_NEW_ITEMS")|escape("js") }}',
+				page: '{{ lang("SMARTLOADING_PAGE")|escape("js") }}'
+			}
+		};
+	</script>
+	{% INCLUDEJS '@vinny_smartloading/js/Observer.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/Loader.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/Cache.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/History.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/ScrollRestoration.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/Settings.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/providers/ViewtopicProvider.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/providers/ViewforumProvider.js' %}
+	{% INCLUDEJS '@vinny_smartloading/js/SmartLoading.js' %}
+{% endif %}
