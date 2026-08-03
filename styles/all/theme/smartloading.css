@@ -3,8 +3,9 @@
 /* Highlight animation for newly appended content */
 @keyframes smartloading-fadehighlight {
 	0% {
-		background-color: rgba(255, 243, 205, 0.7);
+		background-color: rgb(255 243 205 / 70%);
 	}
+
 	100% {
 		background-color: transparent;
 	}
@@ -45,7 +46,7 @@ div.smartloading-page-divider span {
 	text-transform: uppercase !important;
 	letter-spacing: 0.5px !important;
 	margin: 0 12px !important;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 5%) !important;
 }
 
 /* Topic List Page Divider for viewforum (integrates seamlessly into prosilver table rows) */
@@ -55,8 +56,8 @@ li.smartloading-page-divider {
 	margin: 0 !important;
 	padding: 6px 15px !important;
 	background: #d9e2e7 !important;
-	border-top: 1px solid #006699 !important;
-	border-bottom: 1px solid #006699 !important;
+	border-top: 1px solid #069 !important;
+	border-bottom: 1px solid #069 !important;
 	text-align: center !important;
 	clear: both !important;
 	user-select: none !important;
@@ -70,10 +71,10 @@ li.smartloading-page-divider::after {
 li.smartloading-page-divider span {
 	display: inline-block !important;
 	padding: 2px 12px !important;
-	background: #ffffff !important;
+	background: #fff !important;
 	border: 1px solid #b4c7d4 !important;
 	border-radius: 3px !important;
-	color: #006699 !important;
+	color: #069 !important;
 	font-size: 11px !important;
 	font-weight: bold !important;
 	text-transform: uppercase !important;
@@ -91,10 +92,10 @@ li.smartloading-page-divider span {
 	height: 44px !important;
 	border-radius: 50% !important;
 	background: #12a5f4 !important;
-	color: #ffffff !important;
+	color: #fff !important;
 	border: none !important;
 	cursor: pointer !important;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+	box-shadow: 0 4px 12px rgb(0 0 0 / 30%) !important;
 	display: flex !important;
 	align-items: center !important;
 	justify-content: center !important;

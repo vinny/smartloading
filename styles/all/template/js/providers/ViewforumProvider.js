@@ -23,12 +23,12 @@ class ViewforumProvider {
 		return document.querySelector('.topics') || document.body;
 	}
 
-	getFirstTopic(doc = document) {
+	getFirstTopic(_doc = document) {
 		const container = this.getContainer();
 		return container ? container.querySelector(':scope > li') : null;
 	}
 
-	getLastTopic(doc = document) {
+	getLastTopic(_doc = document) {
 		const container = this.getContainer();
 		if (!container) {
 			return null;

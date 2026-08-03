@@ -29,7 +29,7 @@ class SmartLoadingScrollRestoration {
 				time: Date.now()
 			};
 			sessionStorage.setItem(this.storageKey, JSON.stringify(data));
-		} catch (e) {
+		} catch (_e) {
 			// Storage quota exceeded or blocked
 		}
 	}
@@ -44,7 +44,7 @@ class SmartLoadingScrollRestoration {
 				}
 				sessionStorage.removeItem(this.storageKey);
 			}
-		} catch (e) {
+		} catch (_e) {
 			// Ignore parse errors
 		}
 	}

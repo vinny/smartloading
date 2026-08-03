@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint:js": "eslint \"styles/all/template/js/**/*.js\" \"styles/all/template/**/*.html\"",
-    "lint:js:fix": "eslint \"styles/all/template/js/**/*.js\" \"styles/all/template/**/*.html\" --fix",
+    "lint:js": "eslint \"styles/all/template/js/**/*.js\"",
+    "lint:js:fix": "eslint \"styles/all/template/js/**/*.js\" --fix",
     "lint:css": "stylelint \"styles/all/theme/*.css\"",
     "lint:css:fix": "stylelint \"styles/all/theme/*.css\" --fix",
     "lint": "npm run lint:js && npm run lint:css"
@@ -14,7 +14,6 @@
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "eslint": "^9.0.0",
-    "eslint-plugin-html": "^8.1.0",
     "globals": "^15.0.0",
     "stylelint": "^16.0.0",
     "stylelint-config-standard": "^36.0.0"

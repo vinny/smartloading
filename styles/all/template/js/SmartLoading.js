@@ -114,7 +114,7 @@ class SmartLoading {
 						targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 					}, 150);
 				}
-			} catch (e) {
+			} catch (_e) {
 				// Invalid selector or hash
 			}
 		}
