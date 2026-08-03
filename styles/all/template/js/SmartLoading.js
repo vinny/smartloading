@@ -208,9 +208,43 @@ class SmartLoading {
 			return;
 		}
 
-		this.observer.observe(this.bottomSentinel, () => {
+		this.attachBottomLoadingTrigger();
+	}
+
+	attachBottomLoadingTrigger() {
+		const isInfinite = this.settings.get('infiniteScroll') !== false;
+
+		if (isInfinite) {
+			this.observer.observe(this.bottomSentinel, () => {
+				this.loadNextPage();
+			});
+		} else {
+			this.renderLoadMoreButton();
+		}
+	}
+
+	renderLoadMoreButton() {
+		if (!this.bottomSentinel) {
+			return;
+		}
+
+		this.bottomSentinel.innerHTML = '';
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'smartloading-load-more-btn button2';
+		const langLoadMore = (this.settings.get('lang') && this.settings.get('lang').loadMore) ? this.settings.get('lang').loadMore : 'Load More';
+		button.textContent = langLoadMore;
+		button.style.margin = '15px auto';
+		button.style.display = 'block';
+
+		button.addEventListener('click', () => {
+			button.disabled = true;
+			const langLoading = (this.settings.get('lang') && this.settings.get('lang').loading) ? this.settings.get('lang').loading : 'Loading...';
+			button.textContent = langLoading;
 			this.loadNextPage();
 		});
+
+		this.bottomSentinel.appendChild(button);
 	}
 
 	setupTopSentinel() {
@@ -261,6 +295,9 @@ class SmartLoading {
 
 		if (!doc) {
 			this.isLoadingNext = false;
+			if (this.nextUrl && this.settings.get('infiniteScroll') === false) {
+				this.renderLoadMoreButton();
+			}
 			return;
 		}
 
@@ -283,7 +320,9 @@ class SmartLoading {
 
 		this.isLoadingNext = false;
 
-		if (!this.nextUrl && this.bottomSentinel) {
+		if (this.nextUrl && this.settings.get('infiniteScroll') === false) {
+			this.renderLoadMoreButton();
+		} else if (!this.nextUrl && this.bottomSentinel) {
 			this.observer.unobserve(this.bottomSentinel);
 			this.bottomSentinel.remove();
 			this.bottomSentinel = null;
