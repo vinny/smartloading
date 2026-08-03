@@ -1,14 +1,14 @@
 {% if S_SMARTLOADING_ENABLED %}
 	<script>
 		window.SmartLoadingConfig = {
-			enabled: {{ S_SMARTLOADING_ENABLED ? 'true' : 'false' }},
+			enabled: {% if S_SMARTLOADING_ENABLED %}true{% else %}false{% endif %},
 			mode: {{ S_SMARTLOADING_MODE }},
 			threshold: {{ S_SMARTLOADING_THRESHOLD }},
 			maxCache: {{ S_SMARTLOADING_MAX_CACHE }},
-			showPageDivider: {{ S_SMARTLOADING_SHOW_PAGE_DIVIDER ? 'true' : 'false' }},
-			showTopButton: {{ S_SMARTLOADING_SHOW_TOPBUTTON ? 'true' : 'false' }},
-			restoreScroll: {{ S_SMARTLOADING_RESTORE_SCROLL ? 'true' : 'false' }},
-			updateUrl: {{ S_SMARTLOADING_UPDATE_URL ? 'true' : 'false' }},
+			showPageDivider: {% if S_SMARTLOADING_SHOW_PAGE_DIVIDER %}true{% else %}false{% endif %},
+			showTopButton: {% if S_SMARTLOADING_SHOW_TOPBUTTON %}true{% else %}false{% endif %},
+			restoreScroll: {% if S_SMARTLOADING_RESTORE_SCROLL %}true{% else %}false{% endif %},
+			updateUrl: {% if S_SMARTLOADING_UPDATE_URL %}true{% else %}false{% endif %},
 			lang: {
 				loadMore: '{{ lang("SMARTLOADING_LOAD_MORE")|escape("js") }}',
 				loading: '{{ lang("SMARTLOADING_LOADING")|escape("js") }}',
