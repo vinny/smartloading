@@ -18,7 +18,7 @@ class main_module
 
 	public function main($id, $mode)
 	{
-		global $config, $request, $template, $user;
+		global $config, $request, $template, $user, $phpbb_container;
 
 		$user->add_lang_ext('vinny/smartloading', 'smartloading');
 		$this->tpl_name = 'acp_smartloading';
@@ -42,7 +42,38 @@ class main_module
 			$config->set('smartloading_restore_scroll', $request->variable('smartloading_restore_scroll', 1));
 			$config->set('smartloading_update_url', $request->variable('smartloading_update_url', 1));
 
+			/**
+			* Event to save custom ACP settings in Smart Loading extension
+			*
+			* @event vinny.smartloading.acp_settings_save
+			* @var \phpbb\request\request_interface request Request object
+			* @var string u_action Action URL
+			* @since 1.0.0
+			*/
+			if ($phpbb_container && $phpbb_container->has('dispatcher'))
+			{
+				$phpbb_dispatcher = $phpbb_container->get('dispatcher');
+				$u_action = $this->u_action;
+				$vars = ['request', 'u_action'];
+				extract($phpbb_dispatcher->trigger_event('vinny.smartloading.acp_settings_save', compact($vars)));
+			}
+
 			trigger_error($user->lang('SMARTLOADING_SAVED') . adm_back_link($this->u_action));
+		}
+
+		/**
+		* Event to assign template variables for custom ACP settings in Smart Loading extension
+		*
+		* @event vinny.smartloading.acp_settings_display
+		* @var string u_action Action URL
+		* @since 1.0.0
+		*/
+		if ($phpbb_container && $phpbb_container->has('dispatcher'))
+		{
+			$phpbb_dispatcher = $phpbb_container->get('dispatcher');
+			$u_action = $this->u_action;
+			$vars = ['u_action'];
+			extract($phpbb_dispatcher->trigger_event('vinny.smartloading.acp_settings_display', compact($vars)));
 		}
 
 		$template->assign_vars([

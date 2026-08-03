@@ -69,6 +69,8 @@
 				<label><input type="radio" class="radio" name="smartloading_update_url" value="0"{% if not S_SMARTLOADING_UPDATE_URL %} id="smartloading_update_url" checked="checked"{% endif %} /> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
+
+		{% EVENT vinny_smartloading_acp_settings_options_after %}
 	</fieldset>
 
 	<fieldset class="submit-buttons">
