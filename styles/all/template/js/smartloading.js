@@ -182,7 +182,15 @@
 			return;
 		}
 
-		const raw = window.SmartLoadingConfig || {};
+		const configEl = document.getElementById('smartloading-config');
+		let raw = window.SmartLoadingConfig || {};
+		if (configEl && configEl.dataset.smartloadingConfig) {
+			try {
+				raw = JSON.parse(configEl.dataset.smartloadingConfig);
+			} catch (_e) {
+				raw = {};
+			}
+		}
 		const cfg = Object.assign({}, DEFAULTS, raw);
 		cfg.lang = Object.assign({}, DEFAULTS.lang, raw.lang || {});
 
@@ -530,7 +538,7 @@
 
 			uniqueItems.forEach((item) => {
 				const clone = item.cloneNode(true);
-				clone.classList.add('smartloading-highlight');
+				clone.classList.add('smartloading-highlight', 'smartloading-deferred');
 				if (pageNum) {
 					clone.setAttribute('data-smartloading-page', pageNum);
 				}
@@ -633,6 +641,7 @@
 					unobserveEl(bottomSentinel);
 					renderSentinelButton(bottomSentinel, cfg.lang.retry, loadNextPage);
 				}
+				announce(cfg.lang.retry);
 				return;
 			}
 
@@ -885,9 +894,6 @@
 		}));
 	}
 
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', initSmartLoading, { once: true });
-	} else {
-		initSmartLoading();
-	}
+	// INCLUDEJS loads in the footer after the DOM is parsed (phpBB contract C4)
+	initSmartLoading();
 })();
