@@ -1,7 +1,6 @@
 name: Tests
 permissions:
   contents: read
-  pull-requests: write
 
 on:
   push:
@@ -20,6 +19,9 @@ on:
 jobs:
   call-tests:
     name: Extension tests
+    permissions:
+      contents: read
+      pull-requests: write
     uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@3.3.x
     with:
       EXTNAME: vinny/smartloading
@@ -27,6 +29,8 @@ jobs:
   lint-assets:
     name: JS & CSS lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
