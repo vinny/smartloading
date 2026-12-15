@@ -14,18 +14,18 @@
 		showMinimap: S_SMARTLOADING_SHOW_MINIMAP ? true : false,
 		skeletonLoader: S_SMARTLOADING_SKELETON_LOADER ? true : false,
 		adFrequency: S_SMARTLOADING_AD_FREQUENCY,
-		adCode: S_SMARTLOADING_AD_CODE,
-		lang: {
-			loadMore: lang('SMARTLOADING_LOAD_MORE'),
-			loading: lang('SMARTLOADING_LOADING'),
-			retry: lang('SMARTLOADING_RETRY'),
-			noMore: lang('SMARTLOADING_NO_MORE'),
-			backToTop: lang('SMARTLOADING_BACK_TO_TOP'),
-			newItems: lang('SMARTLOADING_NEW_ITEMS'),
-			page: lang('SMARTLOADING_PAGE'),
-			advertisement: lang('SMARTLOADING_ADVERTISEMENT')
-		}
+		adCode: S_SMARTLOADING_AD_CODE
 	} %}
-	<div id="smartloading-config" hidden data-smartloading-config="{{ smartloading_config|json_encode|e('html_attr') }}"></div>
+	<div id="smartloading-config" hidden
+		data-smartloading-config="{{ smartloading_config|json_encode|e('html_attr') }}"
+		data-lang-load-more="{{ lang('SMARTLOADING_LOAD_MORE')|e('html_attr') }}"
+		data-lang-loading="{{ lang('SMARTLOADING_LOADING')|e('html_attr') }}"
+		data-lang-retry="{{ lang('SMARTLOADING_RETRY')|e('html_attr') }}"
+		data-lang-no-more="{{ lang('SMARTLOADING_NO_MORE')|e('html_attr') }}"
+		data-lang-back-to-top="{{ lang('SMARTLOADING_BACK_TO_TOP')|e('html_attr') }}"
+		data-lang-new-items="{{ lang('SMARTLOADING_NEW_ITEMS')|e('html_attr') }}"
+		data-lang-page="{{ lang('SMARTLOADING_PAGE')|e('html_attr') }}"
+		data-lang-advertisement="{{ lang('SMARTLOADING_ADVERTISEMENT')|e('html_attr') }}">
+	</div>
 	{% INCLUDEJS '@vinny_smartloading/js/smartloading.min.js' %}
 {% endif %}

@@ -20,14 +20,14 @@
 		adFrequency: 3,
 		adCode: '',
 		lang: {
-			loadMore: 'Load More',
-			loading: 'Loading...',
-			retry: 'Retry',
-			noMore: 'No more items to load',
-			backToTop: 'Back to Top',
-			newItems: 'New content loaded',
-			page: 'Page',
-			advertisement: 'Advertisement'
+			loadMore: '',
+			loading: '',
+			retry: '',
+			noMore: '',
+			backToTop: '',
+			newItems: '',
+			page: '',
+			advertisement: ''
 		}
 	};
 
@@ -184,15 +184,27 @@
 
 		const configEl = document.getElementById('smartloading-config');
 		let raw = window.SmartLoadingConfig || {};
-		if (configEl && configEl.dataset.smartloadingConfig) {
-			try {
-				raw = JSON.parse(configEl.dataset.smartloadingConfig);
-			} catch (_e) {
-				raw = {};
+		const domLang = {};
+		if (configEl) {
+			if (configEl.dataset.smartloadingConfig) {
+				try {
+					raw = JSON.parse(configEl.dataset.smartloadingConfig);
+				} catch (_e) {
+					raw = {};
+				}
 			}
+			const d = configEl.dataset;
+			if (d.langLoadMore) domLang.loadMore = d.langLoadMore;
+			if (d.langLoading) domLang.loading = d.langLoading;
+			if (d.langRetry) domLang.retry = d.langRetry;
+			if (d.langNoMore) domLang.noMore = d.langNoMore;
+			if (d.langBackToTop) domLang.backToTop = d.langBackToTop;
+			if (d.langNewItems) domLang.newItems = d.langNewItems;
+			if (d.langPage) domLang.page = d.langPage;
+			if (d.langAdvertisement) domLang.advertisement = d.langAdvertisement;
 		}
 		const cfg = Object.assign({}, DEFAULTS, raw);
-		cfg.lang = Object.assign({}, DEFAULTS.lang, raw.lang || {});
+		cfg.lang = Object.assign({}, DEFAULTS.lang, raw.lang || {}, domLang);
 
 		if (!cfg.enabled) {
 			return;
