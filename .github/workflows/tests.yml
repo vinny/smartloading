@@ -1,14 +1,49 @@
-name: Extension Tests
+name: Tests
+permissions:
+  contents: read
+  pull-requests: write
+
 on:
   push:
     branches:
-      - '*'
+      - main
+      - master
+      - dev/*
+      - rebuild/*
   pull_request:
     branches:
-      - '*'
+      - main
+      - master
+      - dev/*
+      - rebuild/*
 
 jobs:
-  phpbb-tests:
+  call-tests:
+    name: Extension tests
     uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@3.3.x
     with:
       EXTNAME: vinny/smartloading
+
+  lint-assets:
+    name: JS & CSS lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint and Stylelint
+        run: npm run lint
+
+      - name: Verify minified JS bundle is up to date
+        run: |
+          npm run build
+          git diff --exit-code styles/all/template/js/smartloading.min.js

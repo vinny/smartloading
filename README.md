@@ -8,13 +8,15 @@ This extension adds an infinite loading experience to phpBB while keeping naviga
 
 ## Features
 
-- **Infinite loading with AJAX:** Loads the next page of topics or posts as the user scrolls.
+- **Infinite loading or "Load More" button:** Automatically fetches the next page as you scroll, or lets administrators switch to a manual "Load More" button.
+- **Slow connection detection:** Automatically switches to manual loading on slow mobile networks (2G/3G) or when Data Saver is enabled.
 - **URL and history sync:** Keeps the browser address updated so links can still be bookmarked and shared.
 - **Scroll restoration:** Preserves scroll position when navigating back or moving between loaded pages.
-- **Back to top button:** Adds a floating shortcut to quickly return to the top.
-- **Page dividers:** Clearly separates loaded pages so the reading flow stays organized.
-- **Configurable behavior:** Lets administrators choose where Smart Loading runs and adjust the preload threshold.
-- **Extension-friendly structure:** Built to be extended by child extensions when needed.
+- **Floating progress badge & side minimap:** Shows current page progress and lets users jump smoothly between loaded pages.
+- **Skeleton shimmer loaders & page dividers:** Provides visual loading feedback and clearly separates loaded pages.
+- **Back to top button:** Adds an accessible floating shortcut to quickly return to the top.
+- **Interstitial ad support:** Optionally inserts HTML or AdSense banners at configurable page intervals.
+- **Configurable behavior:** Lets administrators choose where Smart Loading runs (topics, posts, or both) and tune thresholds and caching.
 
 ## Support
 
