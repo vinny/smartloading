@@ -1,31 +1,31 @@
 {% if S_SMARTLOADING_ENABLED %}
-	<script>
-		window.SmartLoadingConfig = {
-			enabled: {% if S_SMARTLOADING_ENABLED %}true{% else %}false{% endif %},
-			mode: {{ S_SMARTLOADING_MODE }},
-			threshold: {{ S_SMARTLOADING_THRESHOLD }},
-			maxCache: {{ S_SMARTLOADING_MAX_CACHE }},
-			showPageDivider: {% if S_SMARTLOADING_SHOW_PAGE_DIVIDER %}true{% else %}false{% endif %},
-			showTopButton: {% if S_SMARTLOADING_SHOW_TOPBUTTON %}true{% else %}false{% endif %},
-			restoreScroll: {% if S_SMARTLOADING_RESTORE_SCROLL %}true{% else %}false{% endif %},
-			updateUrl: {% if S_SMARTLOADING_UPDATE_URL %}true{% else %}false{% endif %},
-			lang: {
-				loadMore: '{{ lang("SMARTLOADING_LOAD_MORE")|escape("js") }}',
-				loading: '{{ lang("SMARTLOADING_LOADING")|escape("js") }}',
-				noMore: '{{ lang("SMARTLOADING_NO_MORE")|escape("js") }}',
-				backToTop: '{{ lang("SMARTLOADING_BACK_TO_TOP")|escape("js") }}',
-				newItems: '{{ lang("SMARTLOADING_NEW_ITEMS")|escape("js") }}',
-				page: '{{ lang("SMARTLOADING_PAGE")|escape("js") }}'
-			}
-		};
-	</script>
-	{% INCLUDEJS '@vinny_smartloading/js/Observer.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/Loader.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/Cache.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/History.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/ScrollRestoration.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/Settings.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/providers/ViewtopicProvider.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/providers/ViewforumProvider.js' %}
-	{% INCLUDEJS '@vinny_smartloading/js/SmartLoading.js' %}
+	{% set smartloading_config = {
+		enabled: true,
+		mode: S_SMARTLOADING_MODE,
+		threshold: S_SMARTLOADING_THRESHOLD,
+		maxCache: S_SMARTLOADING_MAX_CACHE,
+		showPageDivider: S_SMARTLOADING_SHOW_PAGE_DIVIDER ? true : false,
+		showTopButton: S_SMARTLOADING_SHOW_TOPBUTTON ? true : false,
+		restoreScroll: S_SMARTLOADING_RESTORE_SCROLL ? true : false,
+		updateUrl: S_SMARTLOADING_UPDATE_URL ? true : false,
+		infiniteScroll: S_SMARTLOADING_INFINITE_SCROLL ? true : false,
+		detectSlowConn: S_SMARTLOADING_DETECT_SLOW_CONN ? true : false,
+		showProgressBar: S_SMARTLOADING_SHOW_PROGRESSBAR ? true : false,
+		showMinimap: S_SMARTLOADING_SHOW_MINIMAP ? true : false,
+		skeletonLoader: S_SMARTLOADING_SKELETON_LOADER ? true : false,
+		adFrequency: S_SMARTLOADING_AD_FREQUENCY,
+		adCode: S_SMARTLOADING_AD_CODE
+	} %}
+	<div id="smartloading-config" hidden
+		data-smartloading-config="{{ smartloading_config|json_encode|e('html_attr') }}"
+		data-lang-load-more="{{ lang('SMARTLOADING_LOAD_MORE')|e('html_attr') }}"
+		data-lang-loading="{{ lang('SMARTLOADING_LOADING')|e('html_attr') }}"
+		data-lang-retry="{{ lang('SMARTLOADING_RETRY')|e('html_attr') }}"
+		data-lang-no-more="{{ lang('SMARTLOADING_NO_MORE')|e('html_attr') }}"
+		data-lang-back-to-top="{{ lang('SMARTLOADING_BACK_TO_TOP')|e('html_attr') }}"
+		data-lang-new-items="{{ lang('SMARTLOADING_NEW_ITEMS')|e('html_attr') }}"
+		data-lang-page="{{ lang('SMARTLOADING_PAGE')|e('html_attr') }}"
+		data-lang-advertisement="{{ lang('SMARTLOADING_ADVERTISEMENT')|e('html_attr') }}">
+	</div>
+	{% INCLUDEJS '@vinny_smartloading/js/smartloading.min.js' %}
 {% endif %}

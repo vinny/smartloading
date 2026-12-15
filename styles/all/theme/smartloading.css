@@ -1,9 +1,59 @@
-/* Smart Loading extension */
+/* Smart Loading extension for phpBB — Editorial Forum Chrome */
 
-/* Highlight animation for newly appended content */
+/* Scoped component tokens (no :root pollution, prefixed with --smartloading-*) */
+.smartloading-page-divider,
+.smartloading-back-to-top,
+.smartloading-progressbar,
+.smartloading-minimap,
+.smartloading-skeleton,
+.smartloading-ad-wrapper,
+.smartloading-load-more-btn {
+	--smartloading-ink: #1f2d3d;
+	--smartloading-ink-muted: #536482;
+	--smartloading-accent: #105289;
+	--smartloading-accent-hover: #0b3c66;
+	--smartloading-accent-soft: rgb(16 82 137 / 10%);
+	--smartloading-surface: #fff;
+	--smartloading-surface-subtle: #f4f7fa;
+	--smartloading-border: #cadceb;
+	--smartloading-border-strong: #9bb8d3;
+	--smartloading-shadow: 0 2px 8px rgb(16 42 67 / 8%), 0 1px 2px rgb(16 42 67 / 6%);
+	--smartloading-shadow-hover: 0 6px 18px rgb(16 42 67 / 12%), 0 2px 4px rgb(16 42 67 / 6%);
+	--smartloading-skeleton-base: #eef2f6;
+	--smartloading-skeleton-shine: #f8fafc;
+}
+
+/* Visually hidden helper for screen readers */
+.smartloading-sr-only {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Sentinels */
+.smartloading-sentinel-top,
+.smartloading-sentinel-bottom {
+	list-style: none;
+	min-block-size: 1px;
+	text-align: center;
+}
+
+/* Defer off-screen rendering for dynamically appended items (strictly below initial fold) */
+.smartloading-deferred {
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto 220px;
+}
+
+/* Subtle editorial arrival wash for newly appended content */
 @keyframes smartloading-fadehighlight {
 	0% {
-		background-color: rgb(255 243 205 / 70%);
+		background-color: rgb(236 243 247 / 85%);
 	}
 
 	100% {
@@ -12,116 +62,402 @@
 }
 
 .smartloading-highlight {
-	animation: smartloading-fadehighlight 1.5s ease-out;
+	animation: smartloading-fadehighlight 1.2s ease-out;
 }
 
-/* Discrete Prosilver-Style Page Divider for viewtopic */
+/* Structural Skeleton Loader (pure CSS multi-line post/topic silhouette) */
+@keyframes smartloading-shimmer {
+	0% {
+		background-position: 200% 0;
+	}
+
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+.smartloading-skeleton {
+	list-style: none;
+	position: relative;
+	overflow: hidden;
+	min-block-size: 84px;
+	margin-block: 0.625rem;
+	border-radius: 6px;
+	border: 1px solid var(--smartloading-border);
+	background-color: var(--smartloading-surface);
+	background-image:
+		linear-gradient(var(--smartloading-skeleton-base), var(--smartloading-skeleton-base)),
+		linear-gradient(var(--smartloading-skeleton-base), var(--smartloading-skeleton-base)),
+		linear-gradient(var(--smartloading-skeleton-base), var(--smartloading-skeleton-base)),
+		linear-gradient(var(--smartloading-skeleton-base), var(--smartloading-skeleton-base));
+	background-repeat: no-repeat;
+	background-size: 36px 36px, 28% 11px, 68% 9px, 52% 9px;
+	background-position: 16px 16px, 66px 18px, 66px 39px, 66px 56px;
+}
+
+.smartloading-skeleton::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, transparent 25%, rgb(255 255 255 / 70%) 50%, transparent 75%);
+	background-size: 200% 100%;
+	animation: smartloading-shimmer 1.6s infinite ease-in-out;
+}
+
+/* Load More / Retry Button */
+.smartloading-load-more-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-block-size: 36px;
+	margin-block: 1rem;
+	margin-inline: auto;
+	padding-block: 0.45rem;
+	padding-inline: 1.25rem;
+	background: var(--smartloading-surface);
+	color: var(--smartloading-accent);
+	border: 1px solid var(--smartloading-border-strong);
+	border-radius: 6px;
+	font-weight: 600;
+	font-size: 0.95em;
+	cursor: pointer;
+	box-shadow: var(--smartloading-shadow);
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease;
+}
+
+.smartloading-load-more-btn:focus-visible {
+	outline: 2px solid var(--smartloading-accent);
+	outline-offset: 2px;
+}
+
+.smartloading-load-more-btn:disabled {
+	opacity: 0.65;
+	cursor: progress;
+}
+
+.smartloading-load-more-btn:hover:not(:disabled),
+.smartloading-load-more-btn:focus-visible:not(:disabled) {
+	background: var(--smartloading-accent);
+	border-color: var(--smartloading-accent);
+	color: var(--smartloading-surface);
+	box-shadow: var(--smartloading-shadow-hover);
+	translate: 0 -1px;
+}
+
+/* Editorial Page Divider for viewtopic */
 div.smartloading-page-divider {
-	display: flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	margin: 16px 0 !important;
-	padding: 0 !important;
-	background: transparent !important;
-	border: none !important;
-	clear: both !important;
-	user-select: none !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-block: 1.25rem;
+	padding: 0;
+	background: transparent;
+	border: none;
+	clear: both;
+	user-select: none;
 }
 
 div.smartloading-page-divider::before,
 div.smartloading-page-divider::after {
-	content: '' !important;
-	flex: 1 !important;
-	border-bottom: 1px dashed #cadceb !important;
+	content: '';
+	flex: 1;
+	block-size: 1px;
+}
+
+div.smartloading-page-divider::before {
+	background: linear-gradient(90deg, transparent, var(--smartloading-border-strong));
+}
+
+div.smartloading-page-divider::after {
+	background: linear-gradient(90deg, var(--smartloading-border-strong), transparent);
 }
 
 div.smartloading-page-divider span {
-	padding: 3px 12px !important;
-	background: #ecf3f7 !important;
-	border: 1px solid #cadceb !important;
-	border-radius: 4px !important;
-	color: #335b7a !important;
-	font-size: 11px !important;
-	font-weight: bold !important;
-	text-transform: uppercase !important;
-	letter-spacing: 0.5px !important;
-	margin: 0 12px !important;
-	box-shadow: 0 1px 2px rgb(0 0 0 / 5%) !important;
+	padding-block: 0.22rem;
+	padding-inline: 0.85rem;
+	margin-inline: 0.75rem;
+	background: var(--smartloading-surface);
+	border: 1px solid var(--smartloading-border);
+	border-radius: 999px;
+	color: var(--smartloading-ink-muted);
+	font-size: 0.9em;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 1px 2px rgb(16 42 67 / 4%);
 }
 
-/* Topic List Page Divider for viewforum (integrates seamlessly into prosilver table rows) */
+/* Editorial Page Divider for viewforum */
 li.smartloading-page-divider {
-	display: block !important;
-	list-style: none !important;
-	margin: 0 !important;
-	padding: 6px 15px !important;
-	background: #d9e2e7 !important;
-	border-top: 1px solid #069 !important;
-	border-bottom: 1px solid #069 !important;
-	text-align: center !important;
-	clear: both !important;
-	user-select: none !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	list-style: none;
+	margin: 0;
+	padding-block: 0.45rem;
+	padding-inline: 1rem;
+	background: var(--smartloading-surface-subtle);
+	border-block: 1px solid var(--smartloading-border);
+	clear: both;
+	user-select: none;
 }
 
 li.smartloading-page-divider::before,
 li.smartloading-page-divider::after {
-	display: none !important;
+	display: none;
 }
 
 li.smartloading-page-divider span {
-	display: inline-block !important;
-	padding: 2px 12px !important;
-	background: #fff !important;
-	border: 1px solid #b4c7d4 !important;
-	border-radius: 3px !important;
-	color: #069 !important;
-	font-size: 11px !important;
-	font-weight: bold !important;
-	text-transform: uppercase !important;
-	letter-spacing: 0.5px !important;
-	margin: 0 !important;
-	box-shadow: none !important;
+	display: inline-block;
+	padding-block: 0.15rem;
+	padding-inline: 0.75rem;
+	background: var(--smartloading-surface);
+	border: 1px solid var(--smartloading-border);
+	border-radius: 999px;
+	color: var(--smartloading-accent);
+	font-size: 0.88em;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
 
-/* Back to top button */
+/* Floating Page Progress Indicator (light editorial surface with hairline progress bar) */
+.smartloading-progressbar {
+	position: fixed;
+	inset-block-end: 1.25rem;
+	inset-inline-start: 1.25rem;
+	overflow: hidden;
+	background: rgb(255 255 255 / 94%);
+	backdrop-filter: blur(8px);
+	color: var(--smartloading-ink);
+	padding-block: 0.45rem 0.55rem;
+	padding-inline: 0.9rem;
+	border-radius: 8px;
+	font-size: 1em;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	box-shadow: var(--smartloading-shadow);
+	border: 1px solid var(--smartloading-border);
+	z-index: 45;
+	display: none;
+	align-items: center;
+	gap: 0.5rem;
+	opacity: 1;
+	transition: opacity 0.25s ease;
+}
+
+.smartloading-progressbar::after {
+	content: '';
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline-start: 0;
+	block-size: 2px;
+	inline-size: var(--smartloading-progress, 0%);
+	background: var(--smartloading-accent);
+	transition: inline-size 0.3s ease;
+}
+
+.smartloading-progressbar.smartloading-visible {
+	display: flex;
+}
+
+/* Back to Top Button (matching crisp editorial surface + SVG chevron) */
 .smartloading-back-to-top {
-	position: fixed !important;
-	bottom: 24px !important;
-	right: 24px !important;
-	width: 44px !important;
-	height: 44px !important;
-	border-radius: 50% !important;
-	background: #12a5f4 !important;
-	color: #fff !important;
-	border: none !important;
-	cursor: pointer !important;
-	box-shadow: 0 4px 12px rgb(0 0 0 / 30%) !important;
-	display: flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	z-index: 999998 !important;
-	font-size: 16px !important;
-	font-weight: bold !important;
-	transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.2s ease !important;
-	opacity: 0 !important;
-	visibility: hidden !important;
+	position: fixed;
+	inset-block-end: 1.25rem;
+	inset-inline-end: 1.25rem;
+	min-inline-size: 40px;
+	min-block-size: 40px;
+	padding: 0;
+	border-radius: 8px;
+	background: rgb(255 255 255 / 94%);
+	backdrop-filter: blur(8px);
+	color: var(--smartloading-accent);
+	border: 1px solid var(--smartloading-border);
+	cursor: pointer;
+	box-shadow: var(--smartloading-shadow);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 45;
+	transition: opacity 0.25s ease, translate 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+	opacity: 0;
+	visibility: hidden;
+}
+
+.smartloading-back-to-top svg {
+	inline-size: 18px;
+	block-size: 18px;
+	display: block;
 }
 
 .smartloading-back-to-top.smartloading-visible {
-	opacity: 1 !important;
-	visibility: visible !important;
+	opacity: 1;
+	visibility: visible;
 }
 
-.smartloading-back-to-top:hover {
-	background: #0d8ad2 !important;
-	transform: translateY(-2px) !important;
+.smartloading-back-to-top:hover,
+.smartloading-back-to-top:focus-visible {
+	background: var(--smartloading-accent);
+	border-color: var(--smartloading-accent);
+	color: var(--smartloading-surface);
+	box-shadow: var(--smartloading-shadow-hover);
+	translate: 0 -2px;
 }
 
-/* Utility to hide standard page pagination in action bars while preserving topic list inline pagination */
+.smartloading-back-to-top:focus-visible {
+	outline: 2px solid var(--smartloading-accent);
+	outline-offset: 2px;
+}
+
+/* Editorial Side Reading Ruler (Minimap — quiet tick marks, no dark floating box) */
+.smartloading-minimap {
+	position: fixed;
+	inset-inline-end: 0.5rem;
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	display: none;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0;
+	padding-block: 4px;
+	padding-inline: 2px;
+	background: transparent;
+	border: none;
+	z-index: 40;
+	opacity: 0.72;
+	transition: opacity 0.25s ease;
+}
+
+.smartloading-minimap:hover,
+.smartloading-minimap:focus-within {
+	opacity: 1;
+}
+
+.smartloading-minimap.smartloading-visible {
+	display: flex;
+}
+
+/* Progressive enhancement: entry fade when switching from display: none */
+@starting-style {
+	.smartloading-progressbar.smartloading-visible,
+	.smartloading-minimap.smartloading-visible {
+		opacity: 0;
+	}
+}
+
+/* Accessible >= 24x24px target size with crisp horizontal reading ticks */
+.smartloading-minimap-segment {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-inline-size: 24px;
+	min-block-size: 24px;
+	padding-inline: 4px;
+	padding-block: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+
+.smartloading-minimap-segment::before {
+	content: '';
+	display: block;
+	inline-size: 10px;
+	block-size: 3px;
+	background: var(--smartloading-border-strong);
+	border-radius: 999px;
+	transition: inline-size 0.2s ease, background-color 0.2s ease;
+}
+
+.smartloading-minimap-segment:hover::before,
+.smartloading-minimap-segment:focus-visible::before {
+	inline-size: 16px;
+	background: var(--smartloading-ink-muted);
+}
+
+.smartloading-minimap-segment.smartloading-active::before {
+	inline-size: 20px;
+	background: var(--smartloading-accent);
+}
+
+.smartloading-minimap-segment:focus-visible {
+	outline: 2px solid var(--smartloading-accent);
+	outline-offset: 1px;
+	border-radius: 4px;
+}
+
+@media (pointer: coarse) {
+	.smartloading-minimap-segment {
+		min-inline-size: 32px;
+		min-block-size: 32px;
+	}
+}
+
+/* Interstitial Ad Wrapper (clean editorial frame, no wireframe dashed border) */
+.smartloading-ad-wrapper {
+	list-style: none;
+	margin-block: 1.25rem;
+	padding-block: 0.75rem 1rem;
+	padding-inline: 1rem;
+	background: var(--smartloading-surface-subtle);
+	border: 1px solid var(--smartloading-border);
+	border-radius: 6px;
+	text-align: center;
+	clear: both;
+	display: block;
+}
+
+.smartloading-ad-label {
+	font-size: 0.8em;
+	font-weight: 600;
+	color: var(--smartloading-ink-muted);
+	margin-block-end: 0.5rem;
+}
+
+.smartloading-ad-content {
+	display: inline-block;
+	max-inline-size: 100%;
+}
+
+/* Hide standard pagination in action bars while preserving topic list inline pagination */
 .smartloading-hide-pagination .action-bar .pagination {
 	display: none !important;
 }
 
 .smartloading-hide-pagination .topiclist .pagination {
 	display: inline-block !important;
+}
+
+/* Compact mobile positioning (aligned with prosilver 550px breakpoint) */
+@media (width <= 550px) {
+	.smartloading-minimap {
+		display: none;
+	}
+
+	.smartloading-progressbar {
+		inset-block-end: 0.75rem;
+		inset-inline-start: 0.75rem;
+	}
+
+	.smartloading-back-to-top {
+		inset-block-end: 0.75rem;
+		inset-inline-end: 0.75rem;
+	}
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+	.smartloading-highlight,
+	.smartloading-skeleton::after {
+		animation: none;
+	}
+
+	.smartloading-load-more-btn,
+	.smartloading-back-to-top,
+	.smartloading-progressbar,
+	.smartloading-progressbar::after,
+	.smartloading-minimap,
+	.smartloading-minimap-segment::before {
+		transition: none;
+	}
 }

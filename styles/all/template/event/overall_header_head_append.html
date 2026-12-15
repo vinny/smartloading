@@ -1,3 +1,4 @@
-{% if S_SMARTLOADING_ENABLED %}
+{% if S_SMARTLOADING_ENABLED and not definition.INCLUDED_SMARTLOADINGCSS %}
 	{% INCLUDECSS '@vinny_smartloading/smartloading.css' %}
+	{% DEFINE INCLUDED_SMARTLOADINGCSS = true %}
 {% endif %}
