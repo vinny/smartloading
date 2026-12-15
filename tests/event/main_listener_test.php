@@ -24,14 +24,13 @@ class main_listener_test extends \phpbb_test_case
 	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\template\template */
 	protected $template;
 
-	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\user */
-	protected $user;
-
 	public function setUp(): void
 	{
 		parent::setUp();
 
 		$this->config = new \phpbb\config\config([
+			'topics_per_page'					=> 25,
+			'posts_per_page'					=> 10,
 			'smartloading_enabled'				=> 1,
 			'smartloading_mode'					=> 2,
 			'smartloading_threshold'			=> 300,
@@ -59,10 +58,6 @@ class main_listener_test extends \phpbb_test_case
 		$this->template = $this->getMockBuilder('\phpbb\template\template')
 			->disableOriginalConstructor()
 			->getMock();
-
-		$this->user = $this->getMockBuilder('\phpbb\user')
-			->disableOriginalConstructor()
-			->getMock();
 	}
 
 	protected function get_listener()
@@ -71,78 +66,53 @@ class main_listener_test extends \phpbb_test_case
 			$this->config,
 			$this->config_text,
 			$this->language,
-			$this->template,
-			$this->user,
-			'php'
+			$this->template
 		);
 	}
 
 	public function test_getSubscribedEvents()
 	{
 		$events = \vinny\smartloading\event\main_listener::getSubscribedEvents();
-		$this->assertArrayHasKey('core.page_header', $events);
+		$this->assertArrayHasKey('core.viewforum_modify_topics_data', $events);
+		$this->assertArrayHasKey('core.viewtopic_assign_template_vars_before', $events);
+		$this->assertArrayNotHasKey('core.page_header', $events);
 	}
 
-	public function test_page_header_disabled()
+	public function test_disabled_skips_both_events()
 	{
 		$this->config['smartloading_enabled'] = 0;
-		$this->user->page = ['page_name' => 'viewtopic.php'];
 
 		$this->template->expects($this->never())
 			->method('assign_vars');
 
-		$this->get_listener()->page_header();
+		$this->get_listener()->on_viewforum(new \phpbb\event\data(['total_topic_count' => 100]));
+		$this->get_listener()->on_viewtopic(new \phpbb\event\data(['total_posts' => 100]));
 	}
 
-	public function test_page_header_wrong_page()
+	public function test_single_page_skips_assets()
 	{
-		$this->user->page = ['page_name' => 'index.php'];
-
 		$this->template->expects($this->never())
 			->method('assign_vars');
 
-		$this->get_listener()->page_header();
+		$this->get_listener()->on_viewforum(new \phpbb\event\data(['total_topic_count' => 25]));
+		$this->get_listener()->on_viewtopic(new \phpbb\event\data(['total_posts' => 10]));
 	}
 
-	public function mode_mismatch_data()
+	public function test_mode_mismatch_skips_assets()
 	{
-		return [
-			'viewforum when posts only'	=> ['viewforum.php', 1],
-			'viewtopic when topics only'	=> ['viewtopic.php', 0],
-		];
-	}
-
-	/**
-	 * @dataProvider mode_mismatch_data
-	 */
-	public function test_page_header_mode_mismatch($page_name, $mode)
-	{
-		$this->config['smartloading_mode'] = $mode;
-		$this->user->page = ['page_name' => $page_name];
-
 		$this->template->expects($this->never())
 			->method('assign_vars');
 
-		$this->get_listener()->page_header();
+		$this->config['smartloading_mode'] = 1; // posts only
+		$this->get_listener()->on_viewforum(new \phpbb\event\data(['total_topic_count' => 60]));
+
+		$this->config['smartloading_mode'] = 0; // topics only
+		$this->get_listener()->on_viewtopic(new \phpbb\event\data(['total_posts' => 30]));
 	}
 
-	public function enabled_pages_data()
+	public function test_on_viewforum_assigns_vars()
 	{
-		return [
-			'viewforum with mode topics'	=> ['viewforum.php', 0],
-			'viewtopic with mode posts'		=> ['viewtopic.php', 1],
-			'viewforum with mode both'		=> ['viewforum.php', 2],
-			'viewtopic with mode both'		=> ['viewtopic.php', 2],
-		];
-	}
-
-	/**
-	 * @dataProvider enabled_pages_data
-	 */
-	public function test_page_header_enabled_assigns_vars($page_name, $mode)
-	{
-		$this->config['smartloading_mode'] = $mode;
-		$this->user->page = ['page_name' => $page_name];
+		$this->config['smartloading_mode'] = 0;
 
 		$this->config_text->expects($this->once())
 			->method('get')
@@ -155,17 +125,36 @@ class main_listener_test extends \phpbb_test_case
 
 		$this->template->expects($this->once())
 			->method('assign_vars')
-			->with($this->callback(function ($vars) use ($mode) {
+			->with($this->callback(function ($vars) {
 				return $vars['S_SMARTLOADING_ENABLED'] === true
-					&& $vars['S_SMARTLOADING_MODE'] === $mode
-					&& $vars['S_SMARTLOADING_THRESHOLD'] === 300
-					&& $vars['S_SMARTLOADING_MAX_CACHE'] === 10
-					&& $vars['S_SMARTLOADING_INFINITE_SCROLL'] === true
-					&& $vars['S_SMARTLOADING_SHOW_MINIMAP'] === true
-					&& $vars['S_SMARTLOADING_AD_FREQUENCY'] === 3
+					&& $vars['S_SMARTLOADING_MODE'] === 0
 					&& $vars['S_SMARTLOADING_AD_CODE'] === '<div class="ad">Banner</div>';
 			}));
 
-		$this->get_listener()->page_header();
+		$this->get_listener()->on_viewforum(new \phpbb\event\data(['total_topic_count' => 50]));
+	}
+
+	public function test_on_viewtopic_assigns_vars()
+	{
+		$this->config['smartloading_mode'] = 1;
+
+		$this->config_text->expects($this->once())
+			->method('get')
+			->with('smartloading_ad_code')
+			->willReturn('');
+
+		$this->language->expects($this->once())
+			->method('add_lang')
+			->with('smartloading', 'vinny/smartloading');
+
+		$this->template->expects($this->once())
+			->method('assign_vars')
+			->with($this->callback(function ($vars) {
+				return $vars['S_SMARTLOADING_ENABLED'] === true
+					&& $vars['S_SMARTLOADING_MODE'] === 1
+					&& $vars['S_SMARTLOADING_THRESHOLD'] === 300;
+			}));
+
+		$this->get_listener()->on_viewtopic(new \phpbb\event\data(['total_posts' => 25]));
 	}
 }

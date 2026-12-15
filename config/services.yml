@@ -6,8 +6,6 @@ services:
             - '@config_text'
             - '@language'
             - '@template'
-            - '@user'
-            - '%core.php_ext%'
         tags:
             - { name: event.listener }
 

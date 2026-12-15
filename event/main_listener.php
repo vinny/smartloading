@@ -26,12 +26,6 @@ class main_listener implements EventSubscriberInterface
 	/** @var \phpbb\template\template */
 	protected $template;
 
-	/** @var \phpbb\user */
-	protected $user;
-
-	/** @var string */
-	protected $php_ext;
-
 	/**
 	 * Constructor
 	 *
@@ -39,24 +33,18 @@ class main_listener implements EventSubscriberInterface
 	 * @param \phpbb\config\db_text    $config_text Config text object
 	 * @param \phpbb\language\language $language    Language object
 	 * @param \phpbb\template\template $template    Template object
-	 * @param \phpbb\user              $user        User object
-	 * @param string                   $php_ext     PHP file extension
 	 */
 	public function __construct(
 		\phpbb\config\config $config,
 		\phpbb\config\db_text $config_text,
 		\phpbb\language\language $language,
-		\phpbb\template\template $template,
-		\phpbb\user $user,
-		$php_ext
+		\phpbb\template\template $template
 	)
 	{
 		$this->config = $config;
 		$this->config_text = $config_text;
 		$this->language = $language;
 		$this->template = $template;
-		$this->user = $user;
-		$this->php_ext = $php_ext;
 	}
 
 	/**
@@ -67,37 +55,75 @@ class main_listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return [
-			'core.page_header' => 'page_header',
+			'core.viewforum_modify_topics_data'			=> 'on_viewforum',
+			'core.viewtopic_assign_template_vars_before'	=> 'on_viewtopic',
 		];
 	}
 
 	/**
-	 * Assign Smart Loading configuration variables on supported pages
+	 * Load Smart Loading assets on multi-page viewforum listings
 	 *
+	 * @param \phpbb\event\data $event Event object
 	 * @return void
 	 */
-	public function page_header()
+	public function on_viewforum($event)
 	{
 		if (empty($this->config['smartloading_enabled']))
 		{
 			return;
 		}
 
-		$page_name = isset($this->user->page['page_name']) ? $this->user->page['page_name'] : '';
-		$is_viewforum = ($page_name === 'viewforum.' . $this->php_ext);
-		$is_viewtopic = ($page_name === 'viewtopic.' . $this->php_ext);
+		$mode = (int) $this->config['smartloading_mode'];
+		if ($mode === 1)
+		{
+			return;
+		}
 
-		if (!$is_viewforum && !$is_viewtopic)
+		$topics_per_page = max(1, (int) $this->config['topics_per_page']);
+		if ((int) $event['total_topic_count'] <= $topics_per_page)
+		{
+			return;
+		}
+
+		$this->assign_template_vars($mode);
+	}
+
+	/**
+	 * Load Smart Loading assets on multi-page viewtopic streams
+	 *
+	 * @param \phpbb\event\data $event Event object
+	 * @return void
+	 */
+	public function on_viewtopic($event)
+	{
+		if (empty($this->config['smartloading_enabled']))
 		{
 			return;
 		}
 
 		$mode = (int) $this->config['smartloading_mode'];
-		if (($is_viewforum && $mode === 1) || ($is_viewtopic && $mode === 0))
+		if ($mode === 0)
 		{
 			return;
 		}
 
+		$posts_per_page = max(1, (int) $this->config['posts_per_page']);
+		if ((int) $event['total_posts'] <= $posts_per_page)
+		{
+			return;
+		}
+
+		$this->assign_template_vars($mode);
+	}
+
+	/**
+	 * Assign Smart Loading configuration variables to the template
+	 *
+	 * @param int $mode Active operation mode
+	 * @return void
+	 */
+	protected function assign_template_vars($mode)
+	{
 		$this->language->add_lang('smartloading', 'vinny/smartloading');
 
 		$this->template->assign_vars([
