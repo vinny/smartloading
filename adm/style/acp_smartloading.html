@@ -1,24 +1,31 @@
-{% INCLUDE 'overall_header.html' %}
+{% include 'overall_header.html' %}
 
 <a id="maincontent"></a>
 
-<h1>{{ lang('SMARTLOADING_TITLE') }} - {{ lang('SMARTLOADING_SETTINGS') }}</h1>
+<h1>{{ lang('SMARTLOADING_TITLE') }}</h1>
 <p>{{ lang('SMARTLOADING_SETTINGS_EXPLAIN') }}</p>
+
+{% if S_ERROR %}
+	<div class="errorbox">
+		<h3>{{ lang('WARNING') }}</h3>
+		<p>{{ ERROR_MSG }}</p>
+	</div>
+{% endif %}
 
 <form id="acp_smartloading" method="post" action="{{ U_ACTION }}">
 	<fieldset>
 		<legend>{{ lang('SMARTLOADING_SETTINGS') }}</legend>
 
 		<dl>
-			<dt><label for="smartloading_enabled">{{ lang('SMARTLOADING_ENABLED') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_ENABLED_EXPLAIN') }}</span></dt>
+			<dt><label for="smartloading_enabled_1">{{ lang('SMARTLOADING_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_ENABLED_EXPLAIN') }}</span></dt>
 			<dd>
-				<label><input type="radio" class="radio" name="smartloading_enabled" value="1"{% if S_SMARTLOADING_ENABLED %} id="smartloading_enabled" checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-				<label><input type="radio" class="radio" name="smartloading_enabled" value="0"{% if not S_SMARTLOADING_ENABLED %} id="smartloading_enabled" checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_enabled_1" name="smartloading_enabled" value="1"{% if S_SMARTLOADING_ENABLED %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_enabled_0" name="smartloading_enabled" value="0"{% if not S_SMARTLOADING_ENABLED %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
 
 		<dl>
-			<dt><label for="smartloading_mode">{{ lang('SMARTLOADING_MODE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_MODE_EXPLAIN') }}</span></dt>
+			<dt><label for="smartloading_mode">{{ lang('SMARTLOADING_MODE') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_MODE_EXPLAIN') }}</span></dt>
 			<dd>
 				<select name="smartloading_mode" id="smartloading_mode">
 					<option value="0"{% if S_SMARTLOADING_MODE == 0 %} selected="selected"{% endif %}>{{ lang('SMARTLOADING_MODE_TOPICS') }}</option>
@@ -29,55 +36,105 @@
 		</dl>
 
 		<dl>
-			<dt><label for="smartloading_threshold">{{ lang('SMARTLOADING_THRESHOLD') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_THRESHOLD_EXPLAIN') }}</span></dt>
-			<dd><input type="number" id="smartloading_threshold" name="smartloading_threshold" value="{{ S_SMARTLOADING_THRESHOLD }}" min="50" max="2000" /></dd>
-		</dl>
-
-		<dl>
-			<dt><label for="smartloading_max_cache">{{ lang('SMARTLOADING_MAX_CACHE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_MAX_CACHE_EXPLAIN') }}</span></dt>
-			<dd><input type="number" id="smartloading_max_cache" name="smartloading_max_cache" value="{{ S_SMARTLOADING_MAX_CACHE }}" min="1" max="50" /></dd>
-		</dl>
-
-		<dl>
-			<dt><label for="smartloading_show_page_divider">{{ lang('SMARTLOADING_SHOW_PAGE_DIVIDER') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_SHOW_PAGE_DIVIDER_EXPLAIN') }}</span></dt>
+			<dt><label for="smartloading_infinite_scroll_1">{{ lang('SMARTLOADING_INFINITE_SCROLL') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_INFINITE_SCROLL_EXPLAIN') }}</span></dt>
 			<dd>
-				<label><input type="radio" class="radio" name="smartloading_show_page_divider" value="1"{% if S_SMARTLOADING_SHOW_PAGE_DIVIDER %} id="smartloading_show_page_divider" checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-				<label><input type="radio" class="radio" name="smartloading_show_page_divider" value="0"{% if not S_SMARTLOADING_SHOW_PAGE_DIVIDER %} id="smartloading_show_page_divider" checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_infinite_scroll_1" name="smartloading_infinite_scroll" value="1"{% if S_SMARTLOADING_INFINITE_SCROLL %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_infinite_scroll_0" name="smartloading_infinite_scroll" value="0"{% if not S_SMARTLOADING_INFINITE_SCROLL %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
 
 		<dl>
-			<dt><label for="smartloading_show_topbutton">{{ lang('SMARTLOADING_SHOW_TOPBUTTON') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_SHOW_TOPBUTTON_EXPLAIN') }}</span></dt>
+			<dt><label for="smartloading_detect_slow_conn_1">{{ lang('SMARTLOADING_DETECT_SLOW_CONN') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_DETECT_SLOW_CONN_EXPLAIN') }}</span></dt>
 			<dd>
-				<label><input type="radio" class="radio" name="smartloading_show_topbutton" value="1"{% if S_SMARTLOADING_SHOW_TOPBUTTON %} id="smartloading_show_topbutton" checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-				<label><input type="radio" class="radio" name="smartloading_show_topbutton" value="0"{% if not S_SMARTLOADING_SHOW_TOPBUTTON %} id="smartloading_show_topbutton" checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_detect_slow_conn_1" name="smartloading_detect_slow_conn" value="1"{% if S_SMARTLOADING_DETECT_SLOW_CONN %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_detect_slow_conn_0" name="smartloading_detect_slow_conn" value="0"{% if not S_SMARTLOADING_DETECT_SLOW_CONN %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
 
 		<dl>
-			<dt><label for="smartloading_restore_scroll">{{ lang('SMARTLOADING_RESTORE_SCROLL') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_RESTORE_SCROLL_EXPLAIN') }}</span></dt>
+			<dt><label for="smartloading_threshold">{{ lang('SMARTLOADING_THRESHOLD') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_THRESHOLD_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="smartloading_threshold" name="smartloading_threshold" value="{{ S_SMARTLOADING_THRESHOLD }}" min="50" max="2000"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_max_cache">{{ lang('SMARTLOADING_MAX_CACHE') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_MAX_CACHE_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="smartloading_max_cache" name="smartloading_max_cache" value="{{ S_SMARTLOADING_MAX_CACHE }}" min="1" max="50"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_show_page_divider_1">{{ lang('SMARTLOADING_SHOW_PAGE_DIVIDER') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_SHOW_PAGE_DIVIDER_EXPLAIN') }}</span></dt>
 			<dd>
-				<label><input type="radio" class="radio" name="smartloading_restore_scroll" value="1"{% if S_SMARTLOADING_RESTORE_SCROLL %} id="smartloading_restore_scroll" checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-				<label><input type="radio" class="radio" name="smartloading_restore_scroll" value="0"{% if not S_SMARTLOADING_RESTORE_SCROLL %} id="smartloading_restore_scroll" checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_show_page_divider_1" name="smartloading_show_page_divider" value="1"{% if S_SMARTLOADING_SHOW_PAGE_DIVIDER %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_show_page_divider_0" name="smartloading_show_page_divider" value="0"{% if not S_SMARTLOADING_SHOW_PAGE_DIVIDER %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
 
 		<dl>
-			<dt><label for="smartloading_update_url">{{ lang('SMARTLOADING_UPDATE_URL') }}{{ lang('COLON') }}</label><br /><span>{{ lang('SMARTLOADING_UPDATE_URL_EXPLAIN') }}</span></dt>
+			<dt><label for="smartloading_show_topbutton_1">{{ lang('SMARTLOADING_SHOW_TOPBUTTON') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_SHOW_TOPBUTTON_EXPLAIN') }}</span></dt>
 			<dd>
-				<label><input type="radio" class="radio" name="smartloading_update_url" value="1"{% if S_SMARTLOADING_UPDATE_URL %} id="smartloading_update_url" checked="checked"{% endif %} /> {{ lang('YES') }}</label>
-				<label><input type="radio" class="radio" name="smartloading_update_url" value="0"{% if not S_SMARTLOADING_UPDATE_URL %} id="smartloading_update_url" checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_show_topbutton_1" name="smartloading_show_topbutton" value="1"{% if S_SMARTLOADING_SHOW_TOPBUTTON %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_show_topbutton_0" name="smartloading_show_topbutton" value="0"{% if not S_SMARTLOADING_SHOW_TOPBUTTON %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
 			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_show_progressbar_1">{{ lang('SMARTLOADING_SHOW_PROGRESSBAR') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_SHOW_PROGRESSBAR_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="smartloading_show_progressbar_1" name="smartloading_show_progressbar" value="1"{% if S_SMARTLOADING_SHOW_PROGRESSBAR %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_show_progressbar_0" name="smartloading_show_progressbar" value="0"{% if not S_SMARTLOADING_SHOW_PROGRESSBAR %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_show_minimap_1">{{ lang('SMARTLOADING_SHOW_MINIMAP') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_SHOW_MINIMAP_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="smartloading_show_minimap_1" name="smartloading_show_minimap" value="1"{% if S_SMARTLOADING_SHOW_MINIMAP %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_show_minimap_0" name="smartloading_show_minimap" value="0"{% if not S_SMARTLOADING_SHOW_MINIMAP %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_skeleton_loader_1">{{ lang('SMARTLOADING_SKELETON_LOADER') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_SKELETON_LOADER_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="smartloading_skeleton_loader_1" name="smartloading_skeleton_loader" value="1"{% if S_SMARTLOADING_SKELETON_LOADER %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_skeleton_loader_0" name="smartloading_skeleton_loader" value="0"{% if not S_SMARTLOADING_SKELETON_LOADER %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_restore_scroll_1">{{ lang('SMARTLOADING_RESTORE_SCROLL') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_RESTORE_SCROLL_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="smartloading_restore_scroll_1" name="smartloading_restore_scroll" value="1"{% if S_SMARTLOADING_RESTORE_SCROLL %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_restore_scroll_0" name="smartloading_restore_scroll" value="0"{% if not S_SMARTLOADING_RESTORE_SCROLL %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_update_url_1">{{ lang('SMARTLOADING_UPDATE_URL') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_UPDATE_URL_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="smartloading_update_url_1" name="smartloading_update_url" value="1"{% if S_SMARTLOADING_UPDATE_URL %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" id="smartloading_update_url_0" name="smartloading_update_url" value="0"{% if not S_SMARTLOADING_UPDATE_URL %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_ad_frequency">{{ lang('SMARTLOADING_AD_FREQUENCY') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_AD_FREQUENCY_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="smartloading_ad_frequency" name="smartloading_ad_frequency" value="{{ S_SMARTLOADING_AD_FREQUENCY }}" min="1" max="20"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="smartloading_ad_code">{{ lang('SMARTLOADING_AD_CODE') ~ lang('COLON') }}</label><br><span>{{ lang('SMARTLOADING_AD_CODE_EXPLAIN') }}</span></dt>
+			<dd><textarea id="smartloading_ad_code" name="smartloading_ad_code" rows="5" cols="60">{{ S_SMARTLOADING_AD_CODE }}</textarea></dd>
 		</dl>
 
 		{% EVENT vinny_smartloading_acp_settings_options_after %}
 	</fieldset>
 
 	<fieldset class="submit-buttons">
-		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
-		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}">&nbsp;
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}">
 		{{ S_FORM_TOKEN }}
 	</fieldset>
 </form>
 
-{% INCLUDE 'overall_footer.html' %}
+{% include 'overall_footer.html' %}
