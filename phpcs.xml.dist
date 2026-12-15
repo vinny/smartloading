@@ -4,6 +4,7 @@
 
     <!-- Paths to check -->
     <file>acp</file>
+    <file>controller</file>
     <file>event</file>
     <file>migrations</file>
     <file>language</file>
