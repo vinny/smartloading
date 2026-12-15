@@ -65,4 +65,7 @@ $lang = array_merge($lang, [
 	'SMARTLOADING_NEW_ITEMS'					=> 'Novo conteúdo carregado',
 	'SMARTLOADING_PAGE'							=> 'Página',
 	'SMARTLOADING_ADVERTISEMENT'				=> 'Publicidade',
+
+	'SMARTLOADING_SUPPORT_STAR'					=> 'Se você gosta desta extensão, por favor dê uma estrela no <a href="https://github.com/vinny/smartloading" target="_blank" rel="noopener"><i class="icon fa fa-github fa-fw" aria-hidden="true"></i>GitHub</a>.',
+	'SMARTLOADING_SUPPORT_DONATE'				=> 'Se você a considera útil, também pode apoiar o desenvolvimento com uma <a href="https://ko-fi.com/J3J51IS0BE" target="_blank" rel="noopener"><i class="icon fa fa-heart fa-fw" aria-hidden="true"></i>doação</a> (opcional).',
 ]);
