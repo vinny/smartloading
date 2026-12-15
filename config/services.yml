@@ -2,6 +2,7 @@ services:
     vinny.smartloading.listener:
         class: vinny\smartloading\event\main_listener
         arguments:
+            - '@cache.driver'
             - '@config'
             - '@config_text'
             - '@language'
@@ -12,6 +13,8 @@ services:
     vinny.smartloading.acp.controller:
         class: vinny\smartloading\controller\acp_controller
         arguments:
+            - '@auth'
+            - '@cache.driver'
             - '@config'
             - '@config_text'
             - '@language'

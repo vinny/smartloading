@@ -12,6 +12,12 @@ namespace vinny\smartloading\tests\controller;
 
 class acp_controller_test extends \phpbb_test_case
 {
+	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\auth\auth */
+	protected $auth;
+
+	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\cache\driver\driver_interface */
+	protected $cache;
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -36,6 +42,13 @@ class acp_controller_test extends \phpbb_test_case
 	public function setUp(): void
 	{
 		parent::setUp();
+
+		$this->auth = $this->getMockBuilder('\phpbb\auth\auth')
+			->disableOriginalConstructor()
+			->getMock();
+
+		$this->cache = $this->getMockBuilder('\phpbb\cache\driver\driver_interface')
+			->getMock();
 
 		$this->config = new \phpbb\config\config([
 			'smartloading_enabled'				=> 1,
@@ -82,6 +95,8 @@ class acp_controller_test extends \phpbb_test_case
 	protected function get_controller()
 	{
 		return new \vinny\smartloading\controller\acp_controller(
+			$this->auth,
+			$this->cache,
 			$this->config,
 			$this->config_text,
 			$this->language,

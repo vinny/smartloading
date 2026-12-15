@@ -12,6 +12,12 @@ namespace vinny\smartloading\controller;
 
 class acp_controller
 {
+	/** @var \phpbb\auth\auth */
+	protected $auth;
+
+	/** @var \phpbb\cache\driver\driver_interface */
+	protected $cache;
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -39,15 +45,19 @@ class acp_controller
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\config\config     $config      Config object
-	 * @param \phpbb\config\db_text    $config_text Config text object
-	 * @param \phpbb\language\language $language    Language object
-	 * @param \phpbb\log\log           $log         Log object
-	 * @param \phpbb\request\request   $request     Request object
-	 * @param \phpbb\template\template $template    Template object
-	 * @param \phpbb\user              $user        User object
+	 * @param \phpbb\auth\auth                     $auth        Auth object
+	 * @param \phpbb\cache\driver\driver_interface $cache       Cache driver object
+	 * @param \phpbb\config\config                 $config      Config object
+	 * @param \phpbb\config\db_text                $config_text Config text object
+	 * @param \phpbb\language\language             $language    Language object
+	 * @param \phpbb\log\log                       $log         Log object
+	 * @param \phpbb\request\request               $request     Request object
+	 * @param \phpbb\template\template             $template    Template object
+	 * @param \phpbb\user                          $user        User object
 	 */
 	public function __construct(
+		\phpbb\auth\auth $auth,
+		\phpbb\cache\driver\driver_interface $cache,
 		\phpbb\config\config $config,
 		\phpbb\config\db_text $config_text,
 		\phpbb\language\language $language,
@@ -57,6 +67,8 @@ class acp_controller
 		\phpbb\user $user
 	)
 	{
+		$this->auth = $auth;
+		$this->cache = $cache;
 		$this->config = $config;
 		$this->config_text = $config_text;
 		$this->language = $language;
@@ -86,6 +98,11 @@ class acp_controller
 	 */
 	public function display_options()
 	{
+		if (!$this->auth->acl_get('a_board'))
+		{
+			trigger_error('NO_AUTH_OPERATION');
+		}
+
 		$this->language->add_lang('smartloading', 'vinny/smartloading');
 
 		add_form_key('vinny_smartloading_settings');
@@ -123,7 +140,9 @@ class acp_controller
 				$this->config->set('smartloading_skeleton_loader', (int) (bool) $this->request->variable('smartloading_skeleton_loader', 1));
 				$this->config->set('smartloading_ad_frequency', $ad_frequency);
 
-				$this->config_text->set('smartloading_ad_code', $this->request->variable('smartloading_ad_code', '', true));
+				$ad_code = htmlspecialchars_decode($this->request->variable('smartloading_ad_code', '', true), ENT_COMPAT);
+				$this->config_text->set('smartloading_ad_code', $ad_code);
+				$this->cache->destroy('_smartloading_ad_code');
 
 				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_SMARTLOADING_SETTINGS');
 

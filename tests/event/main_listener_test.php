@@ -12,6 +12,9 @@ namespace vinny\smartloading\tests\event;
 
 class main_listener_test extends \phpbb_test_case
 {
+	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\cache\driver\driver_interface */
+	protected $cache;
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -27,6 +30,9 @@ class main_listener_test extends \phpbb_test_case
 	public function setUp(): void
 	{
 		parent::setUp();
+
+		$this->cache = $this->getMockBuilder('\phpbb\cache\driver\driver_interface')
+			->getMock();
 
 		$this->config = new \phpbb\config\config([
 			'topics_per_page'					=> 25,
@@ -63,6 +69,7 @@ class main_listener_test extends \phpbb_test_case
 	protected function get_listener()
 	{
 		return new \vinny\smartloading\event\main_listener(
+			$this->cache,
 			$this->config,
 			$this->config_text,
 			$this->language,
@@ -110,14 +117,23 @@ class main_listener_test extends \phpbb_test_case
 		$this->get_listener()->on_viewtopic(new \phpbb\event\data(['total_posts' => 30]));
 	}
 
-	public function test_on_viewforum_assigns_vars()
+	public function test_on_viewforum_caches_ad_code_on_miss()
 	{
 		$this->config['smartloading_mode'] = 0;
+
+		$this->cache->expects($this->once())
+			->method('get')
+			->with('_smartloading_ad_code')
+			->willReturn(false);
 
 		$this->config_text->expects($this->once())
 			->method('get')
 			->with('smartloading_ad_code')
 			->willReturn('<div class="ad">Banner</div>');
+
+		$this->cache->expects($this->once())
+			->method('put')
+			->with('_smartloading_ad_code', '<div class="ad">Banner</div>');
 
 		$this->language->expects($this->once())
 			->method('add_lang')
@@ -134,14 +150,17 @@ class main_listener_test extends \phpbb_test_case
 		$this->get_listener()->on_viewforum(new \phpbb\event\data(['total_topic_count' => 50]));
 	}
 
-	public function test_on_viewtopic_assigns_vars()
+	public function test_on_viewtopic_uses_cached_ad_code_without_db_query()
 	{
 		$this->config['smartloading_mode'] = 1;
 
-		$this->config_text->expects($this->once())
+		$this->cache->expects($this->once())
 			->method('get')
-			->with('smartloading_ad_code')
-			->willReturn('');
+			->with('_smartloading_ad_code')
+			->willReturn('<div class="cached-ad"></div>');
+
+		$this->config_text->expects($this->never())
+			->method('get');
 
 		$this->language->expects($this->once())
 			->method('add_lang')
@@ -152,7 +171,7 @@ class main_listener_test extends \phpbb_test_case
 			->with($this->callback(function ($vars) {
 				return $vars['S_SMARTLOADING_ENABLED'] === true
 					&& $vars['S_SMARTLOADING_MODE'] === 1
-					&& $vars['S_SMARTLOADING_THRESHOLD'] === 300;
+					&& $vars['S_SMARTLOADING_AD_CODE'] === '<div class="cached-ad"></div>';
 			}));
 
 		$this->get_listener()->on_viewtopic(new \phpbb\event\data(['total_posts' => 25]));

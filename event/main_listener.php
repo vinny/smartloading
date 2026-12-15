@@ -14,6 +14,9 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class main_listener implements EventSubscriberInterface
 {
+	/** @var \phpbb\cache\driver\driver_interface */
+	protected $cache;
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -29,18 +32,21 @@ class main_listener implements EventSubscriberInterface
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\config\config     $config      Config object
-	 * @param \phpbb\config\db_text    $config_text Config text object
-	 * @param \phpbb\language\language $language    Language object
-	 * @param \phpbb\template\template $template    Template object
+	 * @param \phpbb\cache\driver\driver_interface $cache       Cache driver object
+	 * @param \phpbb\config\config                 $config      Config object
+	 * @param \phpbb\config\db_text                $config_text Config text object
+	 * @param \phpbb\language\language             $language    Language object
+	 * @param \phpbb\template\template             $template    Template object
 	 */
 	public function __construct(
+		\phpbb\cache\driver\driver_interface $cache,
 		\phpbb\config\config $config,
 		\phpbb\config\db_text $config_text,
 		\phpbb\language\language $language,
 		\phpbb\template\template $template
 	)
 	{
+		$this->cache = $cache;
 		$this->config = $config;
 		$this->config_text = $config_text;
 		$this->language = $language;
@@ -117,6 +123,24 @@ class main_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Retrieve cached interstitial ad code without hitting config_text on every page view
+	 *
+	 * @return string
+	 */
+	protected function get_ad_code()
+	{
+		$ad_code = $this->cache->get('_smartloading_ad_code');
+
+		if ($ad_code === false)
+		{
+			$ad_code = (string) $this->config_text->get('smartloading_ad_code');
+			$this->cache->put('_smartloading_ad_code', $ad_code);
+		}
+
+		return (string) $ad_code;
+	}
+
+	/**
 	 * Assign Smart Loading configuration variables to the template
 	 *
 	 * @param int $mode Active operation mode
@@ -141,7 +165,7 @@ class main_listener implements EventSubscriberInterface
 			'S_SMARTLOADING_SHOW_MINIMAP'		=> (bool) $this->config['smartloading_show_minimap'],
 			'S_SMARTLOADING_SKELETON_LOADER'	=> (bool) $this->config['smartloading_skeleton_loader'],
 			'S_SMARTLOADING_AD_FREQUENCY'		=> (int) $this->config['smartloading_ad_frequency'],
-			'S_SMARTLOADING_AD_CODE'			=> (string) $this->config_text->get('smartloading_ad_code'),
+			'S_SMARTLOADING_AD_CODE'			=> $this->get_ad_code(),
 		]);
 	}
 }
