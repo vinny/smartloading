@@ -19,11 +19,18 @@ This extension adds an infinite loading experience to phpBB while keeping naviga
 - **Interstitial ad support:** Optionally inserts HTML or AdSense banners at configurable page intervals.
 - **Configurable behavior:** Lets administrators choose where Smart Loading runs (topics, posts, or both) and tune thresholds and caching.
 
+## Installation
+
+1. Download the latest release package from the [Releases page](https://github.com/vinny/smartloading/releases).
+2. Extract the archive and upload the `vinny/smartloading` folder to your phpBB board's `ext/` directory (`ext/vinny/smartloading`).
+3. In the Administration Control Panel (ACP), go to **Customise → Manage extensions**, locate **Smart Loading**, and click **Enable**.
+4. Configure the extension under **Extensions → Smart Loading → Settings**.
+
 ## Support
 
 If this extension is useful to you, you can support its development here:
 
-[![Buy me a coffee and support this extension](https://camo.githubusercontent.com/201ef269611db7eb6b5d08e9f756ab8980df3014b64492770bdf13a6ed924641/68747470733a2f2f6b6f2d66692e636f6d2f696d672f676974687562627574746f6e5f736d2e737667)](https://ko-fi.com/vinny1)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/J3J51IS0BE)
 
 ## License
 
