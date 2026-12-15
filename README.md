@@ -1,4 +1,5 @@
-# Smart Loading [![Build Status](https://github.com/vinny/smartloading/actions/workflows/tests.yml/badge.svg)](https://github.com/vinny/smartloading/actions)
+# Smart Loading [![Build Status](https://github.com/vinny/smartloading/actions/workflows/tests.yml/badge.svg)](https://github.com/vinny/smartloading/actions) 
+[![DeepScan grade](https://deepscan.io/api/teams/30274/projects/32958/branches/1121160/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=30274&pid=32958&bid=1121160)
 
 Smart Loading for phpBB improves navigation by loading the next content in the background as the user scrolls. Instead of forcing full page reloads, it keeps the reading flow smoother in topics and forum listings.
 
