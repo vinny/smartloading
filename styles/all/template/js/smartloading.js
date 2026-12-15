@@ -423,6 +423,8 @@
 				document.body.appendChild(progressContainer);
 			}
 			progressText.textContent = `${cfg.lang.page} ${currentPage} / ${totalPages}`;
+			const pct = Math.min(100, Math.max(0, Math.round((currentPage / totalPages) * 100)));
+			progressContainer.style.setProperty('--smartloading-progress', `${pct}%`);
 			progressContainer.classList.add('smartloading-visible');
 		}
 
@@ -842,9 +844,18 @@
 			topButton.className = 'smartloading-back-to-top';
 			topButton.title = cfg.lang.backToTop;
 			topButton.setAttribute('aria-label', cfg.lang.backToTop);
-			const icon = document.createElement('span');
+			const svgNS = 'http://www.w3.org/2000/svg';
+			const icon = document.createElementNS(svgNS, 'svg');
+			icon.setAttribute('viewBox', '0 0 24 24');
+			icon.setAttribute('fill', 'none');
+			icon.setAttribute('stroke', 'currentColor');
+			icon.setAttribute('stroke-width', '2.25');
+			icon.setAttribute('stroke-linecap', 'round');
+			icon.setAttribute('stroke-linejoin', 'round');
 			icon.setAttribute('aria-hidden', 'true');
-			icon.textContent = '▲';
+			const path = document.createElementNS(svgNS, 'path');
+			path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
+			icon.appendChild(path);
 			topButton.appendChild(icon);
 			topButton.addEventListener('click', () => {
 				window.scrollTo({ top: 0, behavior: 'smooth' });
