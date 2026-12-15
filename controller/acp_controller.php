@@ -18,9 +18,6 @@ class acp_controller
 	/** @var \phpbb\config\db_text */
 	protected $config_text;
 
-	/** @var \phpbb\event\dispatcher_interface */
-	protected $dispatcher;
-
 	/** @var \phpbb\language\language */
 	protected $language;
 
@@ -42,19 +39,17 @@ class acp_controller
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\config\config              $config      Config object
-	 * @param \phpbb\config\db_text             $config_text Config text object
-	 * @param \phpbb\event\dispatcher_interface $dispatcher  Event dispatcher object
-	 * @param \phpbb\language\language          $language    Language object
-	 * @param \phpbb\log\log                    $log         Log object
-	 * @param \phpbb\request\request            $request     Request object
-	 * @param \phpbb\template\template          $template    Template object
-	 * @param \phpbb\user                       $user        User object
+	 * @param \phpbb\config\config     $config      Config object
+	 * @param \phpbb\config\db_text    $config_text Config text object
+	 * @param \phpbb\language\language $language    Language object
+	 * @param \phpbb\log\log           $log         Log object
+	 * @param \phpbb\request\request   $request     Request object
+	 * @param \phpbb\template\template $template    Template object
+	 * @param \phpbb\user              $user        User object
 	 */
 	public function __construct(
 		\phpbb\config\config $config,
 		\phpbb\config\db_text $config_text,
-		\phpbb\event\dispatcher_interface $dispatcher,
 		\phpbb\language\language $language,
 		\phpbb\log\log $log,
 		\phpbb\request\request $request,
@@ -64,7 +59,6 @@ class acp_controller
 	{
 		$this->config = $config;
 		$this->config_text = $config_text;
-		$this->dispatcher = $dispatcher;
 		$this->language = $language;
 		$this->log = $log;
 		$this->request = $request;
@@ -131,18 +125,6 @@ class acp_controller
 
 				$this->config_text->set('smartloading_ad_code', $this->request->variable('smartloading_ad_code', '', true));
 
-				$u_action = $this->u_action;
-
-				/**
-				 * Event triggered after saving Smart Loading ACP settings
-				 *
-				 * @event vinny.smartloading.acp_settings_save
-				 * @var string u_action Action URL
-				 * @since 1.0.0
-				 */
-				$vars = ['u_action'];
-				extract($this->dispatcher->trigger_event('vinny.smartloading.acp_settings_save', compact($vars)));
-
 				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_SMARTLOADING_SETTINGS');
 
 				trigger_error($this->language->lang('SMARTLOADING_SAVED') . adm_back_link($this->u_action));
@@ -151,7 +133,7 @@ class acp_controller
 
 		$s_errors = !empty($errors);
 
-		$template_vars = [
+		$this->template->assign_vars([
 			'S_ERROR'							=> $s_errors,
 			'ERROR_MSG'							=> $s_errors ? implode('<br>', $errors) : '',
 			'S_SMARTLOADING_ENABLED'			=> (bool) $this->config['smartloading_enabled'],
@@ -170,18 +152,6 @@ class acp_controller
 			'S_SMARTLOADING_AD_FREQUENCY'		=> (int) $this->config['smartloading_ad_frequency'],
 			'S_SMARTLOADING_AD_CODE'			=> (string) $this->config_text->get('smartloading_ad_code'),
 			'U_ACTION'							=> $this->u_action,
-		];
-
-		/**
-		 * Event to modify template variables for Smart Loading ACP settings
-		 *
-		 * @event vinny.smartloading.acp_settings_display
-		 * @var array template_vars Array of template variables
-		 * @since 1.0.0
-		 */
-		$vars = ['template_vars'];
-		extract($this->dispatcher->trigger_event('vinny.smartloading.acp_settings_display', compact($vars)));
-
-		$this->template->assign_vars($template_vars);
+		]);
 	}
 }

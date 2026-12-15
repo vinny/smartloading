@@ -18,9 +18,6 @@ class acp_controller_test extends \phpbb_test_case
 	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\config\db_text */
 	protected $config_text;
 
-	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\event\dispatcher_interface */
-	protected $dispatcher;
-
 	/** @var \PHPUnit\Framework\MockObject\MockObject|\phpbb\language\language */
 	protected $language;
 
@@ -61,9 +58,6 @@ class acp_controller_test extends \phpbb_test_case
 			->disableOriginalConstructor()
 			->getMock();
 
-		$this->dispatcher = $this->getMockBuilder('\phpbb\event\dispatcher_interface')
-			->getMock();
-
 		$this->language = $this->getMockBuilder('\phpbb\language\language')
 			->disableOriginalConstructor()
 			->getMock();
@@ -90,7 +84,6 @@ class acp_controller_test extends \phpbb_test_case
 		return new \vinny\smartloading\controller\acp_controller(
 			$this->config,
 			$this->config_text,
-			$this->dispatcher,
 			$this->language,
 			$this->log,
 			$this->request,
